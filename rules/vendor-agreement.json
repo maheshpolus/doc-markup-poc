@@ -1,0 +1,67 @@
+{
+  "ruleSetId": "vendor-agreement-v1",
+  "ruleSetName": "Vendor Agreement Compliance Rules",
+  "description": "Standard compliance rules for university vendor agreements",
+  "rules": [
+    {
+      "ruleId": "PM-003",
+      "ruleName": "Payment Terms Minimum 45 Days",
+      "description": "All vendor payment terms must allow at least 45 days from invoice receipt.",
+      "severity": "MEDIUM",
+      "action": "REDLINE",
+      "checkType": "VALUE_CHECK",
+      "details": "If the document specifies payment terms shorter than 45 days, redline the existing value and replace with '45 days'."
+    },
+    {
+      "ruleId": "LB-001",
+      "ruleName": "Liability Cap Required",
+      "severity": "HIGH",
+      "action": "COMMENT",
+      "checkType": "OBSERVATION",
+      "details": "Check if the liability section includes an aggregate liability cap. If not, add a comment recommending a cap equal to total contract value or $1,000,000, whichever is greater."
+    },
+    {
+      "ruleId": "DR-001",
+      "ruleName": "Data Retention Clause Required",
+      "severity": "HIGH",
+      "action": "INSERT",
+      "checkType": "MISSING_CONTENT",
+      "details": "The agreement must include a data retention clause requiring the vendor to retain all data for a minimum of seven (7) years after termination. If missing, insert an appropriate clause in the General Provisions section.",
+      "templateContent": "Data Retention: The Vendor shall retain all data related to services performed under this Agreement for a minimum period of seven (7) years following the termination or expiration of this Agreement, unless a longer retention period is required by applicable law or regulation."
+    },
+    {
+      "ruleId": "IP-001",
+      "ruleName": "Intellectual Property Clause Required",
+      "severity": "HIGH",
+      "action": "INSERT",
+      "checkType": "MISSING_CONTENT",
+      "details": "The agreement must include an intellectual property assignment clause stating that all work product created during the engagement is owned by the University. If missing, insert after the termination section.",
+      "templateContent": "Intellectual Property: All intellectual property, work product, and deliverables created by the Vendor in the performance of services under this Agreement shall be the sole and exclusive property of the University. The Vendor hereby assigns all rights, title, and interest in such work product to the University."
+    },
+    {
+      "ruleId": "TM-002",
+      "ruleName": "Termination Notice Minimum 60 Days",
+      "severity": "MEDIUM",
+      "action": "REDLINE",
+      "checkType": "VALUE_CHECK",
+      "details": "Termination notice period must be at least 60 days. If the document specifies a shorter period, redline and replace."
+    },
+    {
+      "ruleId": "CF-002",
+      "ruleName": "Non-Disclosure Survival Period",
+      "severity": "LOW",
+      "action": "COMMENT",
+      "checkType": "OBSERVATION",
+      "details": "The confidentiality clause should specify that obligations survive for at least 3-5 years after termination. If no survival period is mentioned, add a comment."
+    },
+    {
+      "ruleId": "IN-001",
+      "ruleName": "Indemnification Clause Required",
+      "severity": "HIGH",
+      "action": "INSERT",
+      "checkType": "MISSING_CONTENT",
+      "details": "The agreement must include a mutual indemnification clause. If missing, insert in the Liability section.",
+      "templateContent": "Indemnification: The Vendor shall indemnify, defend, and hold harmless the University, its officers, employees, and agents from and against any and all claims, damages, losses, costs, and expenses (including reasonable attorneys' fees) arising out of or resulting from the Vendor's negligent acts, errors, or omissions in the performance of services under this Agreement."
+    }
+  ]
+}

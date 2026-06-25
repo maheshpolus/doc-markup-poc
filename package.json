@@ -1,0 +1,20 @@
+{
+  "name": "doc-markup-poc",
+  "version": "1.0.0",
+  "description": "Document markup PoC — AI-powered compliance review with tracked changes",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.0",
+    "docx": "^8.5.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "fast-xml-parser": "^4.4.0",
+    "js-yaml": "^4.1.0",
+    "jszip": "^3.10.1",
+    "multer": "^2.2.0",
+    "uuid": "^9.0.0"
+  }
+}

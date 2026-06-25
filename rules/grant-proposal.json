@@ -1,0 +1,49 @@
+{
+  "ruleSetId": "grant-proposal-v1",
+  "ruleSetName": "Grant Proposal Compliance Rules",
+  "description": "Standard compliance rules for research grant proposals",
+  "rules": [
+    {
+      "ruleId": "GP-001",
+      "ruleName": "Budget Justification Required",
+      "severity": "HIGH",
+      "action": "COMMENT",
+      "checkType": "MISSING_CONTENT",
+      "details": "Every grant proposal must include a budget justification section explaining each line item. Add a comment if this section is missing or appears incomplete."
+    },
+    {
+      "ruleId": "GP-002",
+      "ruleName": "IRB Approval Reference Required",
+      "severity": "HIGH",
+      "action": "INSERT",
+      "checkType": "MISSING_CONTENT",
+      "details": "Proposals involving human subjects must reference IRB approval or pending approval. If no IRB mention is found, insert a placeholder.",
+      "templateContent": "Human Subjects: This research involves human subjects and will be conducted in accordance with all applicable regulations. IRB approval will be obtained prior to the initiation of any data collection activities."
+    },
+    {
+      "ruleId": "GP-003",
+      "ruleName": "Data Management Plan Required",
+      "severity": "MEDIUM",
+      "action": "INSERT",
+      "checkType": "MISSING_CONTENT",
+      "details": "A data management plan is required for all federally funded proposals. Insert a standard DMP clause if missing.",
+      "templateContent": "Data Management Plan: All research data generated under this project will be stored securely, documented with appropriate metadata, and made available for sharing in accordance with the funding agency's data sharing policy within 12 months of project completion."
+    },
+    {
+      "ruleId": "GP-004",
+      "ruleName": "Project Duration Exceeds 5 Years",
+      "severity": "MEDIUM",
+      "action": "COMMENT",
+      "checkType": "VALUE_CHECK",
+      "details": "If the proposed project duration exceeds 5 years, add a comment noting that multi-year awards require annual progress reports and budget reapprovals."
+    },
+    {
+      "ruleId": "GP-005",
+      "ruleName": "Indirect Cost Rate Must Match Negotiated Rate",
+      "severity": "HIGH",
+      "action": "REDLINE",
+      "checkType": "VALUE_CHECK",
+      "details": "The indirect cost (F&A) rate in the proposal must match the University's current negotiated rate of 56%. If a different rate is used, redline and correct it."
+    }
+  ]
+}

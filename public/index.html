@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fibi Compliance Engine</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #fff;
+    border-bottom: 1px solid #e8e6e0;
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-logo {
+    width: 30px; height: 30px;
+    background: #1a1a2e;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .header-logo svg { width: 16px; height: 16px; fill: #fff; }
+  .header-title { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+  .header-sub { font-size: 13px; color: #888; margin-left: 2px; }
+
+  /* ── Layout ── */
+  .page { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+  .hero { margin-bottom: 2rem; }
+  .hero h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .hero p { font-size: 14px; color: #666; }
+
+  /* ── Card ── */
+  .card {
+    background: #fff;
+    border: 1px solid #e8e6e0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #999;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .step {
+    width: 20px; height: 20px;
+    background: #1a1a2e;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ── Upload zones ── */
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .drop-zone {
+    border: 1.5px dashed #d0cec8;
+    border-radius: 10px;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+    background: #fafaf8;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: #1a1a2e;
+    background: #f0f0f8;
+  }
+  .drop-zone.has-file {
+    border-color: #2d9a6e;
+    background: #f0faf6;
+  }
+  .drop-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .drop-icon {
+    width: 36px; height: 36px;
+    background: #eeecf8;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 18px;
+  }
+  .drop-zone.has-file .drop-icon { background: #e0f5ec; }
+  .drop-label { font-size: 13px; font-weight: 500; color: #444; }
+  .drop-hint { font-size: 12px; color: #aaa; margin-top: 3px; }
+  .drop-zone.has-file .drop-label { color: #1a7a52; }
+  .drop-zone.has-file .drop-hint { color: #5aad86; }
+
+  /* ── Mode toggle ── */
+  .mode-toggle {
+    display: flex;
+    background: #f0ede8;
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+    margin-bottom: 1rem;
+    width: fit-content;
+  }
+  .mode-btn {
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: #888;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: #1a1a1a;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  /* ── API key input ── */
+  .api-key-wrap { position: relative; }
+  .api-key-wrap input {
+    width: 100%;
+    padding: 9px 40px 9px 12px;
+    border: 1px solid #e0ddd8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: "SF Mono", "Fira Code", monospace;
+    background: #fafaf8;
+    color: #1a1a1a;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .api-key-wrap input:focus { border-color: #1a1a2e; background: #fff; }
+  .api-key-wrap input::placeholder { font-family: -apple-system, sans-serif; color: #bbb; }
+  .toggle-vis {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: #bbb; font-size: 16px; padding: 4px;
+    display: flex; align-items: center;
+  }
+  .toggle-vis:hover { color: #666; }
+  .key-note { font-size: 12px; color: #aaa; margin-top: 6px; }
+  .key-note a { color: #888; }
+
+  /* ── Rules textarea ── */
+  .rules-wrap { position: relative; }
+  .rules-wrap textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 10px 12px;
+    border: 1px solid #e0ddd8;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: "SF Mono", "Fira Code", monospace;
+    background: #fafaf8;
+    color: #1a1a1a;
+    resize: vertical;
+    outline: none;
+    line-height: 1.5;
+    transition: border-color 0.15s;
+  }
+  .rules-wrap textarea:focus { border-color: #1a1a2e; background: #fff; }
+
+  .rules-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .rule-preset {
+    padding: 4px 12px;
+    border: 1px solid #e0ddd8;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #fafaf8;
+    color: #666;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .rule-preset:hover { background: #eeecf8; border-color: #c0bcf0; color: #3a3580; }
+
+  /* ── Submit ── */
+  .submit-row { display: flex; align-items: center; gap: 1rem; margin-top: 0.25rem; }
+  .btn-run {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 24px;
+    background: #1a1a2e;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-run:hover { opacity: 0.88; }
+  .btn-run:active { transform: scale(0.98); }
+  .btn-run:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-run svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ── Progress / Status ── */
+  .status-box {
+    display: none;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #e8e6e0;
+    margin-top: 1.25rem;
+  }
+  .status-box.visible { display: block; }
+
+  .status-header {
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .status-header.running { background: #eeecf8; color: #3a3580; }
+  .status-header.success { background: #e0f5ec; color: #1a7a52; }
+  .status-header.error   { background: #fdecea; color: #b53a2f; }
+
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-log {
+    background: #1a1a1a;
+    color: #b8f0c8;
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 12px;
+    padding: 12px 14px;
+    max-height: 180px;
+    overflow-y: auto;
+    line-height: 1.7;
+    display: none;
+  }
+  .status-log.visible { display: block; }
+
+  .download-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 20px;
+    background: #1f9a70;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    margin: 12px 14px;
+    transition: opacity 0.15s;
+  }
+  .download-btn:hover { opacity: 0.88; }
+
+  /* ── How it works ── */
+  .how-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 1.5rem; }
+  .how-card {
+    background: #fff;
+    border: 1px solid #e8e6e0;
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .how-icon { font-size: 22px; margin-bottom: 8px; }
+  .how-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .how-desc { font-size: 12px; color: #888; line-height: 1.5; }
+
+  @media (max-width: 600px) {
+    .upload-grid { grid-template-columns: 1fr; }
+    .how-grid { grid-template-columns: 1fr; }
+    .page { padding: 1.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <svg viewBox="0 0 20 20"><path d="M10 2L3 7v6l7 5 7-5V7L10 2zm0 2.5l5 3.5v4.5L10 15l-5-2.5V8l5-3.5z"/></svg>
+  </div>
+  <span class="header-title">Fibi Compliance Engine</span>
+  <span class="header-sub">— Document Markup PoC</span>
+</header>
+
+<div class="page">
+
+  <div class="hero">
+    <h1>AI-powered contract review</h1>
+    <p>Upload a Word document and a rules file — get back an annotated .docx with tracked changes, comments, and inserted clauses, exactly as if a human reviewer used Track Changes.</p>
+  </div>
+
+  <!-- ── Step 1: Document ── -->
+  <div class="card">
+    <div class="card-title"><span class="step">1</span> Upload your document</div>
+    <div class="upload-grid">
+      <div class="drop-zone" id="docx-drop">
+        <input type="file" id="docx-input" accept=".docx" />
+        <div class="drop-icon" id="docx-icon">📄</div>
+        <div class="drop-label" id="docx-label">Drop .docx file here</div>
+        <div class="drop-hint" id="docx-hint">or click to browse</div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:13px;color:#888;padding-left:4px;">
+        <p>Supported: Microsoft Word <code>.docx</code></p>
+        <p style="margin-top:4px;">The original file is never modified. Output is a separate annotated copy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Step 2: Mode + Rules ── -->
+  <div class="card">
+    <div class="card-title"><span class="step">2</span> Choose mode &amp; provide rules</div>
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-ai" onclick="setMode('ai')">✦ AI pipeline</button>
+      <button class="mode-btn" id="btn-manual" onclick="setMode('manual')">📋 Pre-built findings</button>
+    </div>
+
+    <!-- AI mode -->
+    <div class="mode-panel active" id="panel-ai">
+      <p style="font-size:13px;color:#666;margin-bottom:1rem;">Claude reads your document, evaluates it against your rules, and generates findings automatically.</p>
+
+      <div style="margin-bottom:1rem;">
+        <label style="font-size:13px;font-weight:500;display:block;margin-bottom:6px;">Claude API key</label>
+        <div class="api-key-wrap">
+          <input type="password" id="api-key" placeholder="sk-ant-api03-…" autocomplete="off"/>
+          <button class="toggle-vis" onclick="toggleKeyVis()" title="Show/hide key">
+            <span id="eye-icon">👁</span>
+          </button>
+        </div>
+        <p class="key-note">Your key is sent only to your local server and used for this request only. Never stored.</p>
+      </div>
+
+      <div>
+        <label style="font-size:13px;font-weight:500;display:block;margin-bottom:8px;">Rules file <span style="font-weight:400;color:#aaa">(JSON)</span></label>
+        <div class="rules-tabs">
+          <span style="font-size:12px;color:#aaa;align-self:center;">Load preset:</span>
+          <button class="rule-preset" onclick="loadPreset('vendor')">Vendor agreement</button>
+          <button class="rule-preset" onclick="loadPreset('grant')">Grant proposal</button>
+        </div>
+
+        <div class="upload-grid" style="margin-bottom:10px;">
+          <div class="drop-zone" id="rules-drop">
+            <input type="file" id="rules-input" accept=".json,.yaml,.yml"/>
+            <div class="drop-icon" id="rules-icon">📋</div>
+            <div class="drop-label" id="rules-label">Drop rules JSON here</div>
+            <div class="drop-hint" id="rules-hint">or click to browse</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;color:#ccc;font-size:13px;">— or paste below —</div>
+        </div>
+
+        <div class="rules-wrap">
+          <textarea id="rules-text" placeholder='{"ruleSetId":"my-rules","rules":[{"ruleId":"R-001","ruleName":"...","action":"COMMENT","severity":"HIGH","details":"..."}]}'></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual / findings mode -->
+    <div class="mode-panel" id="panel-manual">
+      <p style="font-size:13px;color:#666;margin-bottom:1rem;">Skip the AI — upload a pre-built findings JSON and apply markup directly. Useful for testing or when you already have findings.</p>
+      <div class="upload-grid">
+        <div class="drop-zone" id="findings-drop">
+          <input type="file" id="findings-input" accept=".json"/>
+          <div class="drop-icon" id="findings-icon">🔍</div>
+          <div class="drop-label" id="findings-label">Drop findings JSON here</div>
+          <div class="drop-hint" id="findings-hint">or click to browse</div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:13px;color:#888;padding-left:4px;">
+          <p>Expects a <code>findings.json</code> with the standard findings schema.</p>
+          <button class="rule-preset" style="width:fit-content;" onclick="loadSampleFindings()">Load sample findings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Step 3: Run ── -->
+  <div class="card">
+    <div class="card-title"><span class="step">3</span> Run &amp; download</div>
+    <div class="submit-row">
+      <button class="btn-run" id="run-btn" onclick="runPipeline()">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M6.5 5.5l8 4.5-8 4.5V5.5z"/></svg>
+        Annotate document
+      </button>
+      <span style="font-size:13px;color:#aaa;" id="run-hint">Upload a document and rules to begin</span>
+    </div>
+
+    <div class="status-box" id="status-box">
+      <div class="status-header running" id="status-header">
+        <div class="spinner" id="status-spinner"></div>
+        <span id="status-text">Processing…</span>
+      </div>
+      <div class="status-log" id="status-log"></div>
+      <a class="download-btn" id="download-btn" style="display:none;">
+        ⬇ Download annotated.docx
+      </a>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <p style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:#bbb;margin-top:2rem;margin-bottom:0.75rem;">How it works</p>
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="how-icon">📝</div>
+      <div class="how-title">Comments</div>
+      <div class="how-desc">Sidebar annotations anchored to specific text, citing the rule and explaining the concern.</div>
+    </div>
+    <div class="how-card">
+      <div class="how-icon">✏️</div>
+      <div class="how-title">Redlines</div>
+      <div class="how-desc">Tracked-change deletions (strikethrough) + insertions (colored) on incorrect values.</div>
+    </div>
+    <div class="how-card">
+      <div class="how-icon">➕</div>
+      <div class="how-title">Insertions</div>
+      <div class="how-desc">New clauses added as tracked insertions — accept to keep, reject to remove.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let currentMode = 'ai';
+let docxFile = null;
+let rulesFile = null;
+let findingsFile = null;
+let downloadUrl = null;
+
+// ── Preset rules data ──
+const VENDOR_RULES = {"ruleSetId":"vendor-agreement-v1","ruleSetName":"Vendor Agreement Compliance Rules","rules":[{"ruleId":"PM-003","ruleName":"Payment Terms Minimum 45 Days","severity":"MEDIUM","action":"REDLINE","checkType":"VALUE_CHECK","details":"If the document specifies payment terms shorter than 45 days, redline the existing value and replace with '45 days'."},{"ruleId":"LB-001","ruleName":"Liability Cap Required","severity":"HIGH","action":"COMMENT","checkType":"OBSERVATION","details":"Check if the liability section includes an aggregate liability cap. If not, add a comment recommending a cap equal to total contract value or $1,000,000, whichever is greater."},{"ruleId":"DR-001","ruleName":"Data Retention Clause Required","severity":"HIGH","action":"INSERT","checkType":"MISSING_CONTENT","details":"The agreement must include a data retention clause requiring the vendor to retain all data for a minimum of seven (7) years after termination. If missing, insert an appropriate clause.","templateContent":"Data Retention: The Vendor shall retain all data related to services performed under this Agreement for a minimum period of seven (7) years following the termination or expiration of this Agreement, unless a longer retention period is required by applicable law or regulation."},{"ruleId":"TM-002","ruleName":"Termination Notice Minimum 60 Days","severity":"MEDIUM","action":"REDLINE","checkType":"VALUE_CHECK","details":"Termination notice period must be at least 60 days. If the document specifies a shorter period, redline and replace."},{"ruleId":"CF-002","ruleName":"Non-Disclosure Survival Period","severity":"LOW","action":"COMMENT","checkType":"OBSERVATION","details":"The confidentiality clause should specify that obligations survive for at least 3-5 years after termination."},{"ruleId":"IP-001","ruleName":"Intellectual Property Clause Required","severity":"HIGH","action":"INSERT","checkType":"MISSING_CONTENT","details":"The agreement must include an IP assignment clause. If missing, insert after the termination section.","templateContent":"Intellectual Property: All intellectual property, work product, and deliverables created by the Vendor in the performance of services under this Agreement shall be the sole and exclusive property of the University."}]};
+
+const GRANT_RULES = {"ruleSetId":"grant-proposal-v1","ruleSetName":"Grant Proposal Compliance Rules","rules":[{"ruleId":"GP-001","ruleName":"Budget Justification Required","severity":"HIGH","action":"COMMENT","checkType":"MISSING_CONTENT","details":"Every grant proposal must include a budget justification section. Add a comment if this section is missing or appears incomplete."},{"ruleId":"GP-002","ruleName":"IRB Approval Reference Required","severity":"HIGH","action":"INSERT","checkType":"MISSING_CONTENT","details":"Proposals involving human subjects must reference IRB approval. If no IRB mention is found, insert a placeholder.","templateContent":"Human Subjects: This research involves human subjects and will be conducted in accordance with all applicable regulations. IRB approval will be obtained prior to the initiation of any data collection activities."},{"ruleId":"GP-003","ruleName":"Data Management Plan Required","severity":"MEDIUM","action":"INSERT","checkType":"MISSING_CONTENT","details":"A data management plan is required for all federally funded proposals. Insert a standard DMP clause if missing.","templateContent":"Data Management Plan: All research data generated under this project will be stored securely and made available for sharing within 12 months of project completion."}]};
+
+const SAMPLE_FINDINGS = {"findings":[{"findingId":"F001","ruleId":"LB-001","ruleName":"Liability Cap Required","severity":"HIGH","action":"COMMENT","location":{"matchText":"Neither party shall be liable for indirect, incidental, or consequential damages"},"message":"[LB-001] Liability Cap Required\n\nThis clause excludes indirect damages but does not specify an aggregate liability cap. Per institutional policy, all vendor agreements must include a liability cap equal to the total contract value or $1,000,000, whichever is greater."},{"findingId":"F002","ruleId":"PM-003","ruleName":"Payment Terms Minimum 45 Days","severity":"MEDIUM","action":"REDLINE","location":{"matchText":"30 days of invoice receipt"},"currentText":"30 days","replacementText":"45 days"},{"findingId":"F003","ruleId":"TM-002","ruleName":"Termination Notice Minimum 60 Days","severity":"MEDIUM","action":"REDLINE","location":{"matchText":"thirty (30) days written notice"},"currentText":"thirty (30) days","replacementText":"sixty (60) days"},{"findingId":"F004","ruleId":"DR-001","ruleName":"Data Retention Clause Required","severity":"HIGH","action":"INSERT","location":{"afterMatchText":"governed by the laws of the State of Massachusetts"},"suggestedContent":"Data Retention: The Vendor shall retain all data related to services performed under this Agreement for a minimum period of seven (7) years following the termination or expiration of this Agreement."},{"findingId":"F005","ruleId":"IP-001","ruleName":"Intellectual Property Clause Required","severity":"HIGH","action":"INSERT","location":{"afterMatchText":"return all University materials and data within fifteen (15) business days"},"suggestedContent":"Intellectual Property: All intellectual property, work product, and deliverables created by the Vendor in the performance of services under this Agreement shall be the sole and exclusive property of the University."},{"findingId":"F006","ruleId":"CF-002","ruleName":"Non-Disclosure Period Required","severity":"LOW","action":"COMMENT","location":{"matchText":"maintain the confidentiality of all proprietary information"},"message":"[CF-002] Non-Disclosure Period Required\n\nThe confidentiality clause does not specify a survival period after termination. Best practice requires confidentiality obligations to survive for at least 3-5 years."}]};
+
+// ── Mode switching ──
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('panel-ai').classList.toggle('active', mode === 'ai');
+  document.getElementById('panel-manual').classList.toggle('active', mode === 'manual');
+  document.getElementById('btn-ai').classList.toggle('active', mode === 'ai');
+  document.getElementById('btn-manual').classList.toggle('active', mode === 'manual');
+  updateHint();
+}
+
+// ── File drop zones ──
+function setupDrop(zoneId, inputId, labelId, hintId, iconId, onFile) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+
+  input.addEventListener('change', () => {
+    if (input.files[0]) handleFile(input.files[0]);
+  });
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFile(file) {
+    zone.classList.add('has-file');
+    document.getElementById(labelId).textContent = file.name;
+    document.getElementById(hintId).textContent = formatSize(file.size);
+    document.getElementById(iconId).textContent = '✅';
+    onFile(file);
+    updateHint();
+  }
+}
+
+setupDrop('docx-drop','docx-input','docx-label','docx-hint','docx-icon', f => docxFile = f);
+setupDrop('rules-drop','rules-input','rules-label','rules-hint','rules-icon', f => {
+  rulesFile = f;
+  const reader = new FileReader();
+  reader.onload = e => document.getElementById('rules-text').value = e.target.result;
+  reader.readAsText(f);
+});
+setupDrop('findings-drop','findings-input','findings-label','findings-hint','findings-icon', f => findingsFile = f);
+
+// ── Presets ──
+function loadPreset(type) {
+  const data = type === 'vendor' ? VENDOR_RULES : GRANT_RULES;
+  document.getElementById('rules-text').value = JSON.stringify(data, null, 2);
+  rulesFile = null;
+  updateHint();
+}
+function loadSampleFindings() {
+  const blob = new Blob([JSON.stringify(SAMPLE_FINDINGS, null, 2)], {type:'application/json'});
+  findingsFile = new File([blob], 'sample-findings.json');
+  document.getElementById('findings-label').textContent = 'sample-findings.json';
+  document.getElementById('findings-hint').textContent = 'loaded';
+  document.getElementById('findings-icon').textContent = '✅';
+  document.getElementById('findings-drop').classList.add('has-file');
+  updateHint();
+}
+
+// ── API key visibility toggle ──
+function toggleKeyVis() {
+  const inp = document.getElementById('api-key');
+  const icon = document.getElementById('eye-icon');
+  if (inp.type === 'password') { inp.type = 'text'; icon.textContent = '🙈'; }
+  else { inp.type = 'password'; icon.textContent = '👁'; }
+}
+
+// ── Hint text ──
+function updateHint() {
+  const hint = document.getElementById('run-hint');
+  if (!docxFile) { hint.textContent = 'Upload a .docx document to begin'; return; }
+  if (currentMode === 'ai') {
+    const hasRules = rulesFile || document.getElementById('rules-text').value.trim();
+    if (!hasRules) { hint.textContent = 'Add a rules file or load a preset'; return; }
+    if (!document.getElementById('api-key').value.trim()) { hint.textContent = 'Enter your Claude API key'; return; }
+  } else {
+    if (!findingsFile) { hint.textContent = 'Upload a findings JSON'; return; }
+  }
+  hint.textContent = 'Ready to annotate';
+}
+
+document.getElementById('api-key').addEventListener('input', updateHint);
+document.getElementById('rules-text').addEventListener('input', updateHint);
+
+// ── Run ──
+async function runPipeline() {
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+
+  showStatus('running', 'Processing your document…');
+  logLine('Starting pipeline…');
+
+  try {
+    const formData = new FormData();
+    if (!docxFile) throw new Error('No document uploaded.');
+    formData.append('docx', docxFile);
+
+    if (currentMode === 'manual') {
+      if (!findingsFile) throw new Error('No findings file provided.');
+      formData.append('findings', findingsFile);
+    } else {
+      const apiKey = document.getElementById('api-key').value.trim();
+      if (!apiKey) throw new Error('API key required for AI mode.');
+      formData.append('apiKey', apiKey);
+
+      const rulesText = document.getElementById('rules-text').value.trim();
+      if (rulesFile) {
+        formData.append('rules', rulesFile);
+      } else if (rulesText) {
+        JSON.parse(rulesText); // validate
+        const blob = new Blob([rulesText], {type:'application/json'});
+        formData.append('rules', new File([blob], 'rules.json'));
+      } else {
+        throw new Error('No rules provided.');
+      }
+    }
+
+    logLine('Uploading to server…');
+    const apiBase = window.location.origin.includes('localhost') ? window.location.origin : 'http://localhost:3000';
+    const res = await fetch(apiBase + '/api/process', { method: 'POST', body: formData });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({error: 'Server error'}));
+      throw new Error(err.error || 'Unknown server error');
+    }
+
+    logLine('Receiving annotated document…');
+    const blob = await res.blob();
+
+    // Extract filename from Content-Disposition or fallback
+    const cd = res.headers.get('Content-Disposition') || '';
+    const match = cd.match(/filename="?([^";\n]+)"?/);
+    const filename = match ? match[1] : 'annotated.docx';
+
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = URL.createObjectURL(blob);
+
+    const dlBtn = document.getElementById('download-btn');
+    dlBtn.href = downloadUrl;
+    dlBtn.download = filename;
+    dlBtn.style.display = 'inline-flex';
+    dlBtn.textContent = '';
+    dlBtn.innerHTML = '⬇ Download ' + filename;
+
+    logLine('Done! Click below to download.');
+    showStatus('success', 'Annotation complete — document ready');
+
+  } catch (err) {
+    logLine('Error: ' + err.message);
+    showStatus('error', err.message);
+  }
+
+  btn.disabled = false;
+}
+
+function showStatus(state, text) {
+  const box = document.getElementById('status-box');
+  const header = document.getElementById('status-header');
+  const spinner = document.getElementById('status-spinner');
+  const statusText = document.getElementById('status-text');
+  const log = document.getElementById('status-log');
+
+  box.classList.add('visible');
+  header.className = 'status-header ' + state;
+  statusText.textContent = text;
+  spinner.style.display = state === 'running' ? 'block' : 'none';
+  log.classList.add('visible');
+
+  if (state !== 'running') {
+    document.getElementById('download-btn').style.display =
+      state === 'success' ? 'inline-flex' : 'none';
+  }
+}
+
+function logLine(msg) {
+  const log = document.getElementById('status-log');
+  log.classList.add('visible');
+  log.innerHTML += `<div>› ${msg}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+</script>
+</body>
+</html>

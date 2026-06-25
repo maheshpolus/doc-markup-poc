@@ -1,0 +1,72 @@
+{
+  "findings": [
+    {
+      "findingId": "F001",
+      "ruleId": "LB-001",
+      "ruleName": "Liability Cap Required",
+      "severity": "HIGH",
+      "action": "COMMENT",
+      "location": {
+        "matchText": "Neither party shall be liable for indirect, incidental, or consequential damages"
+      },
+      "message": "[LB-001] Liability Cap Required\n\nThis clause excludes indirect damages but does not specify an aggregate liability cap. Per institutional policy, all vendor agreements must include a liability cap equal to the total contract value or $1,000,000, whichever is greater."
+    },
+    {
+      "findingId": "F002",
+      "ruleId": "PM-003",
+      "ruleName": "Payment Terms Minimum 45 Days",
+      "severity": "MEDIUM",
+      "action": "REDLINE",
+      "location": {
+        "matchText": "30 days of invoice receipt"
+      },
+      "currentText": "30 days",
+      "replacementText": "45 days"
+    },
+    {
+      "findingId": "F003",
+      "ruleId": "TM-002",
+      "ruleName": "Termination Notice Minimum 60 Days",
+      "severity": "MEDIUM",
+      "action": "REDLINE",
+      "location": {
+        "matchText": "thirty (30) days written notice"
+      },
+      "currentText": "thirty (30) days",
+      "replacementText": "sixty (60) days"
+    },
+    {
+      "findingId": "F004",
+      "ruleId": "DR-001",
+      "ruleName": "Data Retention Clause Required",
+      "severity": "HIGH",
+      "action": "INSERT",
+      "location": {
+        "afterMatchText": "governed by the laws of the State of Massachusetts"
+      },
+      "suggestedContent": "Data Retention: The Vendor shall retain all data related to services performed under this Agreement for a minimum period of seven (7) years following the termination or expiration of this Agreement, unless a longer retention period is required by applicable law or regulation."
+    },
+    {
+      "findingId": "F005",
+      "ruleId": "IP-001",
+      "ruleName": "Intellectual Property Clause Required",
+      "severity": "HIGH",
+      "action": "INSERT",
+      "location": {
+        "afterMatchText": "return all University materials and data within fifteen (15) business days"
+      },
+      "suggestedContent": "Intellectual Property: All intellectual property, work product, and deliverables created by the Vendor in the performance of services under this Agreement shall be the sole and exclusive property of the University. The Vendor hereby assigns all rights, title, and interest in such work product to the University."
+    },
+    {
+      "findingId": "F006",
+      "ruleId": "CF-002",
+      "ruleName": "Non-Disclosure Period Required",
+      "severity": "LOW",
+      "action": "COMMENT",
+      "location": {
+        "matchText": "maintain the confidentiality of all proprietary information"
+      },
+      "message": "[CF-002] Non-Disclosure Period Required\n\nThe confidentiality clause does not specify a survival period after termination. Best practice is to require confidentiality obligations to survive for at least 3-5 years after the Agreement ends."
+    }
+  ]
+}
